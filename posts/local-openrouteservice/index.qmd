@@ -2,6 +2,8 @@
 title: "Run openrouteservice on Your Own Computer"
 subtitle: "A beginner's guide to unlimited routing, isochrones and travel-time matrices on Windows, macOS and Linux, used from R and Python"
 description: "Step-by-step guide to running your own openrouteservice routing server with Docker on Windows, macOS or Linux, for any region, and calling it from R and Python with no API key and no daily limits."
+image: "local_openrouteservice.png"
+image-alt: "Two maps of Kathmandu side by side: on the left, the fastest route in blue and the shortest route in orange between Thamel and Patan Durbar Square; on the right, shaded areas reachable on foot from Thamel in 10, 20 and 30 minutes."
 author:
   - name: Pukar Bhandari
     email: pukar.bhandari@outlook.com
