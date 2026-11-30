@@ -1,3 +1,5 @@
+[![Two maps of Kathmandu side by side: on the left, the fastest route in blue and the shortest route in orange between Thamel and Patan Durbar Square; on the right, shaded areas reachable on foot from Thamel in 10, 20 and 30 minutes.](./posts/local-openrouteservice/local_openrouteservice.png)](posts/local-openrouteservice/index.llms.md)
+
 ### [Run openrouteservice on Your Own Computer](posts/local-openrouteservice/index.llms.md)
 
 Step-by-step guide to running your own openrouteservice routing server with Docker on Windows, macOS or Linux, for any region, and calling it from R and Python with no API key and no daily limits.
