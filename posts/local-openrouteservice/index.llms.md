@@ -401,7 +401,7 @@ Do this once. In R, run this in the R console (RStudio or Positron). For Python,
 ##  R
 
 ``` downlit
-install.packages(c("openrouteservice", "sf", "mapview"))
+install.packages(c("openrouteservice", "sf", "mapview", "dplyr"))
 ```
 
 ##  Python
@@ -433,6 +433,7 @@ The R code below writes every function as `package::function()`, for example [`o
 ``` python
 import openrouteservice as ors
 import geopandas as gpd
+import pandas as pd
 
 client = ors.Client(base_url="http://localhost:8080/ors")
 
@@ -443,7 +444,7 @@ esri_attr = "Tiles &copy; Esri"
 
 ### Fastest and shortest route
 
-ORS can optimise a route for time (`preference = "fastest"`, the default) or for distance (`"shortest"`). They are often different roads: the shortest route squeezes through small streets, while the fastest stays on bigger, quicker roads. This asks for both between Thamel and Patan Durbar Square. Remember: **longitude first**.
+ORS can optimise a route for time (`preference = "fastest"`, the default) or for distance (`"shortest"`). They are often different roads: the shortest route squeezes through small streets, while the fastest stays on bigger, quicker roads. This asks ORS for both between Thamel and Patan Durbar Square, then stacks the two answers into one table: one row per route, with its distance, its travel time and the line itself. Remember: **longitude first**.
 
 ##  R
 
@@ -451,58 +452,52 @@ ORS can optimise a route for time (`preference = "fastest"`, the default) or for
 thamel <- c(85.3103, 27.7154)  # longitude, latitude
 patan  <- c(85.3250, 27.6727)
 
-# The fastest route
-fastest <- openrouteservice::ors_directions(
-  list(thamel, patan),
-  profile    = "driving-car",
-  preference = "fastest",
-  output     = "sf"
-)
-
-# The shortest route
-shortest <- openrouteservice::ors_directions(
-  list(thamel, patan),
-  profile    = "driving-car",
-  preference = "shortest",
-  output     = "sf"
-)
-
-# Distance in metres and duration in seconds
-unlist(fastest$summary)
-```
-
-    distance duration 
-      7177.0    646.6 
-
-``` downlit
-unlist(shortest$summary)
-```
-
-    distance duration 
-      6312.0   1057.4 
-
-Now put both on a map, with the start and end points: blue is the fastest route, orange the shortest. Click a line or point to see what it is.
-
-``` downlit
-# Label each route, for the pop-up you see when you click it
-fastest$route  <- "fastest"
-shortest$route <- "shortest"
-
-# The start and end points, as an sf object
+# The start and end points, as one sf table
 stops <- sf::st_as_sf(
   data.frame(
     place = c("Thamel (start)", "Patan Durbar Square (end)"),
-    lon   = c(85.3103, 85.3250),
-    lat   = c(27.7154, 27.6727)
+    lon   = c(thamel[1], patan[1]),
+    lat   = c(thamel[2], patan[2])
   ),
   coords = c("lon", "lat"),
   crs    = 4326
 )
 
-mapview::mapview(fastest["route"], color = "#1f78b4", lwd = 5,
-                 layer.name = "Fastest", map.types = "Esri.WorldGrayCanvas") +
-  mapview::mapview(shortest["route"], color = "#e66101", lwd = 5, layer.name = "Shortest") +
-  mapview::mapview(stops, col.regions = "black", cex = 6, layer.name = "Start and end")
+# Ask ORS for each route
+fastest <- openrouteservice::ors_directions(
+  list(thamel, patan), profile = "driving-car", preference = "fastest", output = "sf"
+)
+shortest <- openrouteservice::ors_directions(
+  list(thamel, patan), profile = "driving-car", preference = "shortest", output = "sf"
+)
+
+# Each answer has a summary: distance in metres and duration in seconds
+fastest_summary  <- fastest$summary[[1]]
+shortest_summary <- shortest$summary[[1]]
+
+# Stack the two into one table, with the route name, distance (km) and time (minutes)
+routes <- rbind(fastest, shortest) |>
+  dplyr::mutate(
+    route   = c("fastest", "shortest"),
+    km      = round(c(fastest_summary$distance, shortest_summary$distance) / 1000, 1),
+    minutes = round(c(fastest_summary$duration, shortest_summary$duration) / 60)
+  ) |>
+  dplyr::select(route, km, minutes)
+
+sf::st_drop_geometry(routes)  # show the table without the long geometry column
+```
+
+         route  km minutes
+    1  fastest 7.2      11
+    2 shortest 6.3      18
+
+Now map it: the routes coloured by the `route` column, plus the start and end points. Click a line to see its distance and time, or hover over a point to see its name.
+
+``` downlit
+mapview::mapview(routes, zcol = "route", color = c("#1f78b4", "#e66101"), lwd = 5,
+                 layer.name = "Route", map.types = "Esri.WorldGrayCanvas") +
+  mapview::mapview(stops, label = stops$place, col.regions = "black", cex = 6,
+                   legend = FALSE, layer.name = "Start and end")
 ```
 
 ##  Python
@@ -511,58 +506,51 @@ mapview::mapview(fastest["route"], color = "#1f78b4", lwd = 5,
 thamel = [85.3103, 27.7154]  # longitude, latitude
 patan = [85.3250, 27.6727]
 
-# The fastest route
-fastest = client.directions(
-    [thamel, patan],
-    profile="driving-car",
-    preference="fastest",
-    format="geojson",
-)
-
-# The shortest route
-shortest = client.directions(
-    [thamel, patan],
-    profile="driving-car",
-    preference="shortest",
-    format="geojson",
-)
-
-# Distance in metres and duration in seconds
-print(fastest["features"][0]["properties"]["summary"])
-```
-
-    {'distance': 7177.0, 'duration': 646.6}
-
-``` python
-print(shortest["features"][0]["properties"]["summary"])
-```
-
-    {'distance': 6312.0, 'duration': 1057.4}
-
-Now put both on a map, with the start and end points: blue is the fastest route, orange the shortest. Hover over a line or point to see what it is.
-
-``` python
-# Turn each answer into a GeoDataFrame, labelled for the map
-fastest_gdf = gpd.GeoDataFrame.from_features(fastest["features"], crs="EPSG:4326")
-fastest_gdf["route"] = "fastest"
-
-shortest_gdf = gpd.GeoDataFrame.from_features(shortest["features"], crs="EPSG:4326")
-shortest_gdf["route"] = "shortest"
-
-# The start and end points
+# The start and end points, as one GeoDataFrame
 stops = gpd.GeoDataFrame(
     {"place": ["Thamel (start)", "Patan Durbar Square (end)"]},
-    geometry=gpd.points_from_xy([85.3103, 85.3250], [27.7154, 27.6727]),
+    geometry=gpd.points_from_xy([thamel[0], patan[0]], [thamel[1], patan[1]]),
     crs="EPSG:4326",
 )
 
-# Draw the fastest route, then add the shortest route and the points to the same map (m)
-m = fastest_gdf[["route", "geometry"]].explore(
-    color="#1f78b4", style_kwds={"weight": 5},
-    tiles=esri_gray, attr=esri_attr, zoom_start=13,
+# Ask ORS for each route
+fastest = client.directions([thamel, patan], profile="driving-car", preference="fastest", format="geojson")
+shortest = client.directions([thamel, patan], profile="driving-car", preference="shortest", format="geojson")
+
+# Each answer has a summary: distance in metres and duration in seconds
+fastest_summary = fastest["features"][0]["properties"]["summary"]
+shortest_summary = shortest["features"][0]["properties"]["summary"]
+
+# Stack the two into one table, with the route name, distance (km) and time (minutes)
+routes = (
+    pd.concat(
+        [gpd.GeoDataFrame.from_features(fastest["features"], crs="EPSG:4326"),
+         gpd.GeoDataFrame.from_features(shortest["features"], crs="EPSG:4326")],
+        ignore_index=True,
+    )
+    .assign(
+        route=["fastest", "shortest"],
+        km=(pd.Series([fastest_summary["distance"], shortest_summary["distance"]]) / 1000).round(1),
+        minutes=(pd.Series([fastest_summary["duration"], shortest_summary["duration"]]) / 60).round().astype(int),
+    )
+    [["route", "km", "minutes", "geometry"]]
 )
-m = shortest_gdf[["route", "geometry"]].explore(m=m, color="#e66101", style_kwds={"weight": 5})
-m = stops.explore(m=m, color="black", marker_kwds={"radius": 6})
+
+routes.drop(columns="geometry")  # show the table without the long geometry column  # show the table without the long geometry column
+```
+
+          route   km  minutes
+    0   fastest  7.2       11
+    1  shortest  6.3       18
+
+Now map it: the routes coloured by the `route` column, plus the start and end points. Hover over a line or point to see its details.
+
+``` python
+m = routes.explore(
+    column="route", cmap=["#1f78b4", "#e66101"], style_kwds={"weight": 5},
+    legend_kwds={"caption": "Route"}, tiles=esri_gray, attr=esri_attr, zoom_start=13,
+)
+m = stops.explore(m=m, tooltip="place", color="black", marker_kwds={"radius": 6})
 m
 ```
 
@@ -590,9 +578,9 @@ walk <- walk[order(-walk$value), c("minutes", "geometry")]
 
 # Colours follow the row order (30, 20, 10 min): the closer, the darker
 mapview::mapview(walk, zcol = "minutes", col.regions = c("#c6dbef", "#6baed6", "#08519c"),
-                 alpha.regions = 0.5, layer.name = "Walking time",
-                 map.types = "Esri.WorldGrayCanvas") +
-  mapview::mapview(stops[1, ], col.regions = "black", cex = 6, layer.name = "Start")
+                 alpha.regions = 0.5, layer.name = "Walking time", map.types = "Esri.WorldGrayCanvas") +
+  mapview::mapview(stops[1, ], label = stops$place[1], col.regions = "black", cex = 6,
+                   legend = FALSE, layer.name = "Start")
 ```
 
 ##  Python
@@ -607,9 +595,9 @@ walk = walk.sort_values("value", ascending=False)[["minutes", "geometry"]]
 
 # Colours follow the sorted labels (10, 20, 30 min): the closer, the darker
 m = walk.explore(column="minutes", cmap=["#08519c", "#6baed6", "#c6dbef"],
-                 style_kwds={"fillOpacity": 0.5}, tiles=esri_gray, attr=esri_attr,
-                 zoom_start=13)
-m = stops.iloc[[0]].explore(m=m, color="black", marker_kwds={"radius": 6})
+                 style_kwds={"fillOpacity": 0.5}, legend_kwds={"caption": "Walking time"},
+                 tiles=esri_gray, attr=esri_attr, zoom_start=13)
+m = stops.iloc[[0]].explore(m=m, tooltip="place", color="black", marker_kwds={"radius": 6})
 m
 ```
 
@@ -637,10 +625,13 @@ round(m$durations / 60)  # minutes
 ``` python
 places = [thamel, patan, [85.3600, 27.6710]]
 m = client.distance_matrix(places, profile="driving-car", metrics=["duration", "distance"])
-[[round(s / 60) for s in row] for row in m["durations"]]  # minutes
+(pd.DataFrame(m["durations"]) / 60).round().astype(int)  # minutes
 ```
 
-    [[0, 11, 15], [12, 0, 8], [14, 9, 0]]
+        0   1   2
+    0   0  11  15
+    1  12   0   8
+    2  14   9   0
 
 This is where a local server pays off. A 500 × 20 matrix, or isochrones around every school in a district, is one loop away and costs nothing.
 
