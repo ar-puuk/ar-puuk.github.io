@@ -1,3 +1,11 @@
+### [Run openrouteservice on Your Own Computer](posts/local-openrouteservice/index.llms.md)
+
+Step-by-step guide to running your own openrouteservice routing server with Docker on Windows, macOS or Linux, for any region, and calling it from R and Python with no API key and no daily limits.
+
+Nov 2026
+
+30 min
+
 [![UGRC Lite vector basemap of downtown Salt Lake City and Liberty Park, rendered by basemapper, with street names, TRAX lines and highway shields.](./posts/basemapper/ugrc_lite_vector.png)](posts/basemapper/index.llms.md)
 
 ### [basemapper: Vector Basemaps for R and Python, Rendered Headlessly](posts/basemapper/index.llms.md)
@@ -237,8 +245,6 @@ Scraping a constituency map from an election results site, converting its SVG pa
 Jan 2026
 
 8 min
-
-[![Wasatch Front Housing Site Evaluator welcome dialog explaining how to select communities, filter by land use and set priorities.](./work/housing-site-evaluator/housing_site_evaluator.png)](work/housing-site-evaluator/index.llms.md)
 
 ### [Housing Site Evaluator](work/housing-site-evaluator/index.llms.md)
 

@@ -10,7 +10,21 @@
 <atom:link href="https://ar-puuk.github.io/projects.xml" rel="self" type="application/rss+xml"/>
 <description>Pukar Bhandari is a Transportation Planner and Data Scientist working at the intersection of Transportation Modeling, Economic Impact Analysis, and Data Science.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Mon, 23 Nov 2026 07:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 30 Nov 2026 07:00:00 GMT</lastBuildDate>
+<item>
+  <title>Run openrouteservice on Your Own Computer</title>
+  <dc:creator>Pukar Bhandari</dc:creator>
+  <link>https://ar-puuk.github.io/posts/local-openrouteservice/</link>
+  <description><![CDATA[ Step-by-step guide to running your own openrouteservice routing server with Docker on Windows, macOS or Linux, for any region, and calling it from R and Python with no API key and no daily limits. ]]></description>
+  <category>R</category>
+  <category>Python</category>
+  <category>GIS</category>
+  <category>Transportation</category>
+  <category>Open Source</category>
+  <category>Developer Tools</category>
+  <guid>https://ar-puuk.github.io/posts/local-openrouteservice/</guid>
+  <pubDate>Mon, 30 Nov 2026 07:00:00 GMT</pubDate>
+</item>
 <item>
   <title>basemapper: Vector Basemaps for R and Python, Rendered Headlessly</title>
   <dc:creator>Pukar Bhandari</dc:creator>
@@ -281,18 +295,6 @@
   <guid>https://ar-puuk.github.io/posts/omx-viewer/</guid>
   <pubDate>Sat, 11 Apr 2026 06:00:00 GMT</pubDate>
   <media:content url="https://ar-puuk.github.io/posts/omx-viewer/omx_viewer.png" medium="image" type="image/png" height="65" width="144"/>
-</item>
-<item>
-  <title></title>
-  <dc:creator>Pukar Bhandari</dc:creator>
-  <link>https://ar-puuk.github.io/slides/prompt-engineering/</link>
-  <description><![CDATA[ undefined ]]></description>
-  <category>AI</category>
-  <category>WFRC</category>
-  <category>Data Science</category>
-  <guid>https://ar-puuk.github.io/slides/prompt-engineering/</guid>
-  <pubDate>Sat, 04 Apr 2026 06:00:00 GMT</pubDate>
-  <media:content url="https://ar-puuk.github.io/slides/prompt-engineering/prompt_engineering.png" medium="image" type="image/png" height="71" width="144"/>
 </item>
 </channel>
 </rss>
