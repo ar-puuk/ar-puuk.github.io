@@ -61,12 +61,6 @@ body.quarto-dark g[aria-label="tip"] {
   fill: #1A2B35;
 }
 
-/* Tooltips (e.g. "Expand" on the card button): the dark theme sets their text to the dark
-   page colour while the box stays black, so the text is unreadable. Keep it light. */
-body.quarto-dark .tooltip {
-  --bs-tooltip-color: #FFFBF2;
-}
-
 /* Map cards: the map fills the card body. */
 .cell-output-display:has(> .map-fill) {
   position: relative;
