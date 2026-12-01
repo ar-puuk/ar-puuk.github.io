@@ -44,7 +44,7 @@ flowchart LR
 :::
 
 ::: {.column-margin}
-The constituency map comes from the [2079 general election heatmap](https://generalelection2079.ekantipur.com/heatmap) on ekantipur. Ward boundaries are the official administrative layer saved in this post's `data/` folder.
+The constituency map comes from ekantipur's [election results site](https://election.ekantipur.com/) (first written against its 2079 heatmap, which has since gone offline; the 2082 site uses the same constituency shapes). Ward boundaries are the official administrative layer saved in this post's `data/` folder.
 :::
 
 ## Setup and Libraries
@@ -85,67 +85,64 @@ if (!dir.exists(dirname(output_svg_path))) dir.create(dirname(output_svg_path), 
 
 ## Scraping the SVG {#sec-scrape}
 
-We use `httr2` to fetch the webpage and `rvest` to extract the specific SVG element containing the map. We also inject some CSS to ensure the map renders correctly if viewed in a browser (e.g., setting the viewBox and handling overflow).
+The election site does not ship the map as GeoJSON or TopoJSON. Its page asks the server for the map with a separate request, and the server answers with finished SVG markup. We fetch that SVG directly with `httr2` and pick out the map with `xml2`. We also inject some CSS so the saved map looks right when opened in a browser.
 
 ::: {.callout-warning}
 ## The source site is not under your control
-The code sends a browser-like user agent, because the site can refuse bare requests, and it falls back to the SVG saved by an earlier run if the site is down.
+The code sends a browser-like user agent, because the site can refuse bare requests, and it falls back to the SVG saved by an earlier run if the site is down. The site moves between elections: the 2079 map (`generalelection2079.ekantipur.com/heatmap`) is gone, and its successor for the 2082 election serves the same constituency shapes at a different scale. The georeferencing below does not depend on the scale.
 :::
 
 ```{r}
 #| label: scrape-svg
 
-url <- "https://generalelection2079.ekantipur.com/heatmap"
+url <- "https://election.ekantipur.com/map" # <1>
 
 message("Fetching data from: ", url)
 
-tryCatch({
-  req <- request(url) |>
-    req_user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36") # <1>
+svg_node <- tryCatch({
+  resp <- request(url) |>
+    req_user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36") |> # <2>
+    req_perform()
 
-  resp <- req_perform(req)
-  html_content <- resp_body_html(resp)
+  node <- html_element(resp_body_html(resp), xpath = "//svg[.//g[@id='area']]") # <3>
+  if (inherits(node, "xml_missing")) stop("SVG element not found in the response.")
 
-  svg_node <- html_element(html_content, xpath = "//svg[.//pattern[@id='np__BG']]") # <2>
+  view_box <- xml_attr(node, "viewbox") # <4>
+  xml_set_attr(node, "viewbox", NULL)
+  xml_set_attr(node, "viewBox", view_box)
+  view_box <- as.numeric(strsplit(view_box, "[ ,]+")[[1]])
+  xml_set_attr(node, "width", view_box[3])
+  xml_set_attr(node, "height", view_box[4])
 
-  if (!inherits(svg_node, "xml_missing")) {
-    xml_set_attr(svg_node, "viewBox", "0 0 1920 1080") # <3>
-    xml_set_attr(svg_node, "width", "1920")
-    xml_set_attr(svg_node, "height", "1080")
+  css_styles <- "
+    path { fill: #cccccc; stroke: #fff; cursor: pointer; stroke-width: 1.75px; }
+    path:hover { opacity: 0.9; }
+    .national-park { fill: #55e5a5 !important; }
+    svg { overflow: visible !important; }
+  "
+  xml_add_child(node, "style", css_styles, .where = 0) # <5>
 
-    css_styles <- "
-      path { fill: #cccccc; stroke: #fff; cursor: pointer; stroke-width: 1.75px; }
-      path:hover { opacity: 0.9; }
-      .national-park { fill: #55e5a5 !important; }
-      svg { overflow: visible !important; }
-    "
-    xml_add_child(svg_node, "style", css_styles, .where = 0) # <4>
-
-    write_xml(svg_node, output_svg_path)
-    message("Success! Raw SVG saved to: ", output_svg_path)
-
-  } else {
-    warning("SVG element not found on the page.")
-  }
+  write_xml(node, output_svg_path)
+  message("Success! Raw SVG saved to: ", output_svg_path)
+  node
 }, error = function(e) {
-  message("Error fetching URL: ", e$message)
+  message("Error fetching URL: ", conditionMessage(e))
+  NULL
 })
 
-if (!exists("svg_node") && file.exists(output_svg_path)) { # <5>
+if (is.null(svg_node)) { # <6>
+  if (!file.exists(output_svg_path)) stop("No SVG from the site and no saved copy.")
   message("Using the previously saved SVG: ", output_svg_path)
   svg_node <- xml_root(read_xml(output_svg_path))
-  xml_set_attr(svg_node, "width", "1920") # <6>
-  xml_set_attr(svg_node, "height", "1080")
-  write_xml(svg_node, output_svg_path)
 }
 ```
 
-1. Send a browser-like user agent, because the site can refuse bare requests.
-2. Pick the one `<svg>` that carries this map's background pattern.
-3. Fix the viewBox at 1920 by 1080 so every run uses the same coordinate system, and give the SVG the same width and height: without them a browser treats it as 300 by 150 pixels, so it opens tiny in the lightbox (the page itself still scales it to the column).
-4. Inject CSS so the saved SVG also looks right when opened in a browser.
-5. The source site is sometimes down: fall back to the SVG saved by an earlier run.
-6. A copy saved by an older version of this code has no width and height, so add them here too.
+1. The map on its own: the site's front page loads this address in the background and drops the SVG it returns into the page.
+2. Send a browser-like user agent, because the site can refuse bare requests.
+3. Pick the `<svg>` that holds the constituency group, `<g id="area">`.
+4. Keep the site's own viewBox. The HTML parser lowercases it to `viewbox`, which SVG ignores, so write it back as `viewBox`. Then give the SVG the same width and height: without them a browser treats it as 300 by 150 pixels, so it opens tiny in the lightbox (the page itself still scales it to the column).
+5. Inject CSS so the saved SVG also looks right when opened in a browser.
+6. The source site is sometimes down: fall back to the SVG saved by an earlier run.
 
 ::: {.content-visible when-format="html"}
 ![Scraped Electoral Map of Nepal in SVG format](./output/nepal_electoral_map.svg)
