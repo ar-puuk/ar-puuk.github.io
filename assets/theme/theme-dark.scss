@@ -71,6 +71,17 @@ $pb-line:                    $pb-border-dark;
 $pb-accent-text:             $pb-secondary;
 $pb-accent-text-hover:       #F2894F;
 
+// Mermaid diagrams (see theme-light.scss: no `mermaid:` block anywhere, or these are ignored)
+$mermaid-bg-color:            $pb-bg-0-dark;
+$mermaid-fg-color:            $pb-text-dark;
+$mermaid-label-fg-color:      $pb-text-dark;      // text inside boxes and subgraph titles
+$mermaid-label-bg-color:      $pb-bg-0-dark;      // behind edge labels
+$mermaid-node-bg-color:       $pb-bg-1-dark;      // #1A2B35 box on the navy page
+$mermaid-node-fg-color:       #5FA3B8;            // box outline
+$mermaid-edge-color:          $pb-secondary;      // arrows: #D96E34
+$mermaid-fg-color--lightest:  #131F27;            // subgraph fill, a step above the page
+$mermaid-fg-color--lighter:   $pb-border-dark;    // subgraph outline
+
 /*-- scss:rules --*/
 
 // Dark mode specific styles

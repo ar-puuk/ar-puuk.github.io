@@ -1,0 +1,32 @@
+# options specified here apply to every research page (journal articles, conference papers,
+# working papers, presentations) in the folders below; research/index.qmd turns off the
+# ones that only make sense on a single publication
+
+# Same banner title block and article layout as the blog posts
+title-block-banner: true
+page-layout: article
+
+# emit Google Scholar citation_* meta tags
+google-scholar: true
+
+# "Cite this article" block (BibTeX/APA) at the end of the page; authors, title and
+# date come from each page's front matter
+citation: true
+
+# Builds the banner's "Journal Article · Venue · Year" line and its link buttons from
+# pub-info and citation (see the filter for the fields it reads)
+filters:
+  - ../assets/filters/research-page.lua
+
+format:
+  html:
+    toc: true
+    toc-location: left
+    reference-location: margin
+    citation-location: margin
+    # research version of Quarto's banner title block (type line, link buttons, abstract card)
+    template-partials:
+      - ../assets/html/research-page/title-block.html
+    css: ../assets/css/research-page.css
+    # No `mermaid:` block here: Quarto would switch diagrams to its fixed "neutral" theme
+    # and ignore the light/dark colours set in assets/theme/theme-*.scss

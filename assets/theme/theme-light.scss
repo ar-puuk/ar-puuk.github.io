@@ -70,6 +70,19 @@ $pb-line:                    $pb-border-light;
 $pb-accent-text:             #B8531F;
 $pb-accent-text-hover:       $pb-secondary-light;
 
+// Mermaid diagrams. Quarto colours them from these variables only when no mermaid
+// `theme` is set: leave `mermaid:` out of front matter and _metadata.yml files, because
+// any `mermaid:` block without a theme makes Quarto fall back to the fixed "neutral" theme.
+$mermaid-bg-color:            $pb-bg-0;
+$mermaid-fg-color:            $pb-text-light;
+$mermaid-label-fg-color:      $pb-text-light;     // text inside boxes and subgraph titles
+$mermaid-label-bg-color:      $pb-bg-0;           // behind edge labels
+$mermaid-node-bg-color:       #EAF2F4;            // pale blue box on the cream page
+$mermaid-node-fg-color:       #3E7A8C;            // box outline
+$mermaid-edge-color:          #B8531F;            // arrows: the text-safe orange
+$mermaid-fg-color--lightest:  $pb-bg-1;           // subgraph fill
+$mermaid-fg-color--lighter:   #CFC9BA;            // subgraph outline
+
 /*-- scss:rules --*/
 
 // Light mode specific styles

@@ -21,7 +21,13 @@ author:
       - Department of City and Metropolitan Planning, University of Utah, Salt Lake City, UT
       - Healthy Aging and Resilient Places Lab, College of Architecture and Planning, University of Utah, Salt Lake City, UT
 categories: [R, GIS, Transportation]
+# page and social-card image: the 2SFCA accessibility map from the project repo
+# (github.com/ar-puuk/SLCo-Transit-Equity, index_files/figure-html/fig-map-2sfca-static-1.png)
+image: trax_2sfca_accessibility.png
+image-alt: "Map of Salt Lake County shaded by 2SFCA accessibility to UTA TRAX light rail stations: the highest values, up to about 50, cluster in downtown Salt Lake City, with smaller pockets along the north-south line toward Murray and Sandy, and near-zero values across the rest of the county."
 description: "This study examines social equity dimensions of accessibility to light rail transit stations in Salt Lake County using the Two-Step Floating Catchment Area method and spatial regression models, finding generally equitable access with higher accessibility for households without vehicles."
+abstract: >-
+  Addressing social equity in public transportation remains a key challenge for many cities and planning organizations. In this study, we examined social equity dimensions of accessibility to light rail transit (LRT) stations in Salt Lake County, U.S., by employing two novel methods. First, we used the two-step floating catchment area (2SFCA) method to examine the interactions between the demand and supply of the public transit service. Second, we developed geospatial models to account for spatial bias in transit equity analysis. Results showed little evidence of inequitable access to LRT stations in Salt Lake County. The accessibility to LRT stations appeared to be generally higher in the downtown and transit catchment areas with a higher concentration of low-income and ethnic minority populations. Furthermore, we found statistically significant associations between higher transit accessibility and households which are not homeowners, and/or do not own a private motor vehicle. Our findings suggest that transit investments in Salt Lake County could leverage substantial transportation accessibility opportunities to achieve an equitable and sustainable future.
 pub-info:
   reference: >-
     Faria Afrin Zinia, <strong>Pukar Bhandari</strong>, Justice Prosper Tuffour, and Andy Hong, "Evaluating Social Equity of Transit Accessibility: A Case of Salt Lake County, U.S.," <em>Transportation Research Record</em>, Vol. 2677, No. 12 (2023), pp. 806-814, doi: <a href="https://doi.org/10.1177/03611981231170005"><code>10.1177/03611981231170005</code></a>
@@ -54,11 +60,9 @@ citation:
   issued: 2023
 ---
 
-## Abstract
-
-Addressing social equity in public transportation remains a key challenge for many cities and planning organizations. In this study, we examined social equity dimensions of accessibility to light rail transit (LRT) stations in Salt Lake County, U.S., by employing two novel methods. First, we used the two-step floating catchment area (2SFCA) method to examine the interactions between the demand and supply of the public transit service. Second, we developed geospatial models to account for spatial bias in transit equity analysis. Results showed little evidence of inequitable access to LRT stations in Salt Lake County. The accessibility to LRT stations appeared to be generally higher in the downtown and transit catchment areas with a higher concentration of low-income and ethnic minority populations. Furthermore, we found statistically significant associations between higher transit accessibility and households which are not homeowners, and/or do not own a private motor vehicle. Our findings suggest that transit investments in Salt Lake County could leverage substantial transportation accessibility opportunities to achieve an equitable and sustainable future.
-
 ## Key Findings
+
+![Accessibility to UTA TRAX stations, measured with the two-step floating catchment area (2SFCA) index; blue dots are TRAX stations.](trax_2sfca_accessibility.png){#fig-2sfca fig-alt="Map of Salt Lake County shaded by 2SFCA accessibility to UTA TRAX light rail stations: the highest values, up to about 50, cluster in downtown Salt Lake City, with smaller pockets along the north-south line toward Murray and Sandy, and near-zero values across the rest of the county."}
 
 - **Equitable Transit Access**: Found little evidence of inequitable access to light rail stations in Salt Lake County, with accessibility generally higher in areas with higher concentrations of low-income and ethnic minority populations
 - **Vehicle Ownership Correlation**: Discovered statistically significant positive associations between higher transit accessibility and households without private motor vehicles, suggesting the system serves those most dependent on public transit
@@ -71,18 +75,14 @@ This study addresses a critical gap in transit equity research by examining the 
 
 ## Methods and Data
 
-**Analytical Approach:**
+```{mermaid}
+%%| label: fig-methods
+%%| fig-cap: "How the study fits together: four data sources feed the demand, supply and walking-catchment inputs; the 2SFCA method turns them into an accessibility index; spatial regression then relates that index to the equity indicators. Dashed boxes are external data sources; the dotted arrow carries the equity indicators straight into the regression."
+%%| fig-alt: "Flowchart. Data sources: the 2019 5-year ACS, UTA GTFS, the Utah Geospatial Research Center and the OpenRouteService API. These feed three inputs: demand (population and eight equity indicators), supply (TRAX stations and their service) and 15-minute walking catchments around each station. The inputs go into the two-step floating catchment area method: step 1 computes a supply-to-demand ratio for each station's catchment, step 2 sums the ratios of the stations each area can reach. The result is an accessibility index per area, which, together with the equity indicators, goes into an OLS baseline and then spatial lag and spatial error models that account for spatial autocorrelation, answering who has better access to light rail."
+%%| file: methods-workflow.mmd
+```
 
-- **Two-Step Floating Catchment Area (2SFCA)**: Novel application to transportation planning to capture both supply and demand sides of accessibility
-- **Spatial Regression Models**: Used Spatial Lag and Spatial Error models to account for spatial autocorrelation, addressing limitations of traditional OLS regression
-- **15-minute Walking Catchments**: Defined service areas using network-based buffers around TRAX stations
-
-**Data Sources:**
-
-- 2019 5-year American Community Survey (demographic data)
-- UTA General Transit Feed Specification (GTFS) for service frequency
-- Utah Geospatial Research Center for spatial transit data
-- OpenRouteServices API for isochron buffer creation
+The 2SFCA method is a novel application in transportation planning: it captures both the supply and the demand side of accessibility. Station catchments are network-based 15-minute walking areas built with the OpenRouteService API, and the spatial lag and spatial error models address the limitation of a traditional OLS regression, which ignores spatial autocorrelation.
 
 **Social Equity Indicators:**
 
@@ -98,20 +98,3 @@ Eight comprehensive indicators including household income, race, ethnicity, age,
 The findings suggest that Salt Lake County's transit investments have achieved a relatively equitable distribution compared to similar studies in Chicago, Brisbane, Perth, and Auckland. This may be attributed to the long history of coordination among government agencies and the influence of historical streetcar networks on development patterns.
 
 The research provides evidence that can inform future transit planning decisions and demonstrates the importance of using robust spatial analytical methods for equity assessments.
-
-## Citation
-
-```bibtex
-@article{Zinia2023TransitEquity,
-    title = {Evaluating Social Equity of Transit Accessibility: A Case of Salt Lake County, U.S.},
-    author = {Faria Afrin Zinia and Pukar Bhandari and Justice Prosper Tuffour and Andy Hong},
-    journal = {Transportation Research Record},
-    volume = {2677},
-    number = {12},
-    pages = {806--814},
-    year = {2023},
-    doi = {10.1177/03611981231170005},
-    url = {https://doi.org/10.1177/03611981231170005},
-    abstract = {Addressing social equity in public transportation remains a key challenge for many cities and planning organizations. In this study, we examined social equity dimensions of accessibility to light rail transit (LRT) stations in Salt Lake County, U.S., by employing two novel methods. First, we used the two-step floating catchment area (2SFCA) method to examine the interactions between the demand and supply of the public transit service. Second, we developed geospatial models to account for spatial bias in transit equity analysis. Results showed little evidence of inequitable access to LRT stations in Salt Lake County. The accessibility to LRT stations appeared to be generally higher in the downtown and transit catchment areas with a higher concentration of low-income and ethnic minority populations. Furthermore, we found statistically significant associations between higher transit accessibility and households which are not homeowners, and/or do not own a private motor vehicle. Our findings suggest that transit investments in Salt Lake County could leverage substantial transportation accessibility opportunities to achieve an equitable and sustainable future.}
-}
-```

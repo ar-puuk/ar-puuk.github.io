@@ -18,8 +18,14 @@ listing:
     contents: "presentations/*/index.qmd"
     sort: "date desc"
     template: ../assets/html/research-listing.ejs
+# research/_metadata.yml styles the publication pages; the listing page itself has no
+# table of contents, citation block or Scholar tags
+toc: false
+citation: false
+google-scholar: false
 format:
   html:
+    toc: false
     css: ../assets/css/research.css
 ---
 

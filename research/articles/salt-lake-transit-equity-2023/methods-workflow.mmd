@@ -1,0 +1,52 @@
+%% Methods workflow for the Salt Lake County transit equity article.
+%% Included in index.qmd by a mermaid cell with `%%| file: methods-workflow.mmd`.
+%% Edges point at the 2SFCA and regression subgraphs, not at the nodes inside them:
+%% Mermaid only honours a subgraph's own `direction LR` when no edge crosses into it.
+flowchart TB
+  subgraph data["Data sources"]
+    direction LR
+    acs["2019 5-year ACS<br/>demographics"]
+    gtfs["UTA GTFS<br/>service frequency"]
+    ugrc["Utah Geospatial<br/>Research Center<br/>transit layers"]
+    ors["OpenRouteService API<br/>walking isochrones"]
+  end
+
+  demand["Demand<br/>population and<br/>8 equity indicators"]
+  supply["Supply<br/>TRAX stations<br/>and their service"]
+  catch["15-minute walking<br/>catchments around<br/>each station"]
+
+  subgraph fca["2SFCA method"]
+    direction LR
+    s1["Step 1<br/>supply-to-demand<br/>ratio for each<br/>station catchment"]
+    s2["Step 2<br/>sum the ratios<br/>of the stations<br/>each area can reach"]
+    s1 --> s2
+  end
+
+  idx["Accessibility index<br/>per area"]
+
+  subgraph model["Spatial regression"]
+    direction LR
+    ols["OLS<br/>baseline"]
+    sp["Spatial lag and<br/>spatial error models<br/>for spatial<br/>autocorrelation"]
+    ols --> sp
+  end
+
+  out["Who has better access<br/>to light rail?"]
+
+  acs --> demand
+  gtfs --> supply
+  ugrc --> supply
+  ors --> catch
+
+  demand --> fca
+  supply --> fca
+  catch --> fca
+  fca --> idx
+  idx --> model
+  demand -. "equity indicators" .-> model
+  model --> out
+
+  classDef source fill:transparent,stroke-dasharray:4 3
+  classDef result font-weight:bold
+  class acs,gtfs,ugrc,ors source
+  class idx,out result

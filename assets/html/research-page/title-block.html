@@ -1,0 +1,35 @@
+$-- Title block for research pages (research/_metadata.yml): Quarto's banner title block
+$-- (share/formats/html/templates/banner/title-block.html) plus a type/venue line above the
+$-- title and the publication's link buttons below it, both built by
+$-- assets/filters/research-page.lua. The description is left out of the banner: these pages
+$-- show the abstract instead, and the description stays for the listing and search snippets.
+$-- Authors, affiliations, dates, DOI and abstract still come from Quarto's own
+$-- title-metadata.html partial. ($-- lines are template comments: they never reach the page.)
+<header id="title-block-header" class="quarto-title-block default research-title-block$if(quarto-template-params.banner-header-class)$ $quarto-template-params.banner-header-class$$endif$">
+  <div class="quarto-title-banner">
+    <div class="quarto-title column-body">
+      $if(research-eyebrow)$
+      <p class="research-eyebrow">$research-eyebrow$</p>
+      $endif$
+      $if(title)$<h1 class="title">$title$</h1>$endif$
+      $if(subtitle)$
+      <p class="subtitle lead">$subtitle$</p>
+      $endif$
+      $if(categories)$
+        $if(quarto-template-params.title-block-categories)$
+      <div class="quarto-categories">
+        $for(categories)$
+        <div class="quarto-category">$categories$</div>
+        $endfor$
+      </div>
+        $endif$
+      $endif$
+      $if(research-links)$
+      <nav class="research-links-nav" aria-label="Publication links">$research-links$</nav>
+      $endif$
+    </div>
+  </div>
+
+  $title-metadata.html()$
+
+</header>

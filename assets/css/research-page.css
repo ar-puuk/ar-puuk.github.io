@@ -1,0 +1,127 @@
+/* Research pages (research/_metadata.yml): the parts of the title banner that
+   assets/html/research-page/title-block.html adds, and the abstract card.
+   The banner uses the opposite colours of the page (navy in the light theme, cream in the
+   dark theme, see theme-light.scss / theme-dark.scss), so its text colours are set per theme. */
+
+body.quarto-light .research-title-block {
+  --rp-banner-fg: #FFFBF2;
+  --rp-banner-accent: #F2A27A;
+}
+body.quarto-dark .research-title-block {
+  --rp-banner-fg: #0E171E;
+  --rp-banner-accent: #B8531F;
+}
+
+/* "Journal Article · Transportation Research Record · 2023" */
+.research-eyebrow {
+  margin: 0 0 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--rp-banner-fg);
+}
+.research-eyebrow .research-type {
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--rp-banner-accent);
+}
+.research-eyebrow .research-venue {
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+.research-eyebrow .research-sep {
+  opacity: 0.6;
+}
+
+/* Link buttons in the banner */
+.research-links {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.research-title-block a.research-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  color: var(--rp-banner-fg);
+  border: 1px solid color-mix(in srgb, var(--rp-banner-fg) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rp-banner-fg) 6%, transparent);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.research-title-block a.research-link:hover,
+.research-title-block a.research-link:focus-visible {
+  color: var(--rp-banner-accent);
+  border-color: var(--rp-banner-accent);
+  background: color-mix(in srgb, var(--rp-banner-accent) 12%, transparent);
+}
+/* the buttons already say where they go: no external-link arrow */
+.research-title-block a.research-link::after {
+  display: none !important;
+}
+
+/* Abstract (front matter `abstract:`) as a card under the author row */
+.research-title-block .abstract {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--bs-link-color);
+  background: color-mix(in srgb, var(--bs-body-color) 4%, transparent);
+  line-height: 1.6;
+}
+.research-title-block .abstract .block-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.research-title-block .abstract p:last-child {
+  margin-bottom: 0;
+}
+/* Space between the DOI row and the card. Quarto zeroes this margin with
+   #title-block-header.quarto-title-block.default .abstract, so match that selector. */
+#title-block-header.quarto-title-block.default.research-title-block .abstract {
+  margin-top: 1.75rem;
+}
+/* The header margin plus main's margin and padding already separate the card from the
+   first section, so its heading drops its own top margin (otherwise the gap is ~88px).
+   The site theme sets that margin with #quarto-document-content h2, hence the id here. */
+body:has(.research-title-block) #quarto-document-content > section:first-of-type > h2:first-child {
+  margin-top: 0;
+}
+
+/* Affiliations are long here: keep them readable next to the author names */
+.research-title-block .quarto-title-meta-author .affiliation {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* Diagrams: mermaid's 1px arrows are hard to see at text size, so thicken them.
+   Quarto replaces the <pre> with the rendered SVG (id = figure label), so match the
+   mermaid-only edge classes; !important beats
+   mermaid's own #mermaid-id .edge-thickness-normal rule. Arrowheads keep their size. */
+svg .flowchart-link,
+svg .edgePath .path {
+  stroke-width: 2.25px !important;
+}
+/* Edge labels: mermaid paints a fixed light-gray backdrop (.labelBkg and the inner <p>)
+   that Quarto's theme does not cover; use the page colour so the label reads in both themes */
+svg .edgeLabel .labelBkg,
+svg .edgeLabel p {
+  background-color: var(--mermaid-label-bg-color) !important;
+}
+svg span.edgeLabel {
+  color: var(--mermaid-edge-color) !important;
+}
