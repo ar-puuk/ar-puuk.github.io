@@ -107,21 +107,3 @@ body:has(.research-title-block) #quarto-document-content > section:first-of-type
   font-size: 0.85rem;
   opacity: 0.85;
 }
-
-/* Diagrams: mermaid's 1px arrows are hard to see at text size, so thicken them.
-   Quarto replaces the <pre> with the rendered SVG (id = figure label), so match the
-   mermaid-only edge classes; !important beats
-   mermaid's own #mermaid-id .edge-thickness-normal rule. Arrowheads keep their size. */
-svg .flowchart-link,
-svg .edgePath .path {
-  stroke-width: 2.25px !important;
-}
-/* Edge labels: mermaid paints a fixed light-gray backdrop (.labelBkg and the inner <p>)
-   that Quarto's theme does not cover; use the page colour so the label reads in both themes */
-svg .edgeLabel .labelBkg,
-svg .edgeLabel p {
-  background-color: var(--mermaid-label-bg-color) !important;
-}
-svg span.edgeLabel {
-  color: var(--mermaid-edge-color) !important;
-}

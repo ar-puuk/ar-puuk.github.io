@@ -26,15 +26,9 @@ format:
     # Google Scholar metadata tags (uses each post's citation block)
     google-scholar: true
     css: ../assets/css/app-embed.css
-    # Diagrams: tighter spacing and a readable font, so a six-step flow fits the text column
-    mermaid:
-      themeVariables:
-        fontSize: "15px"
-      flowchart:
-        nodeSpacing: 22
-        rankSpacing: 34
-        padding: 8
-        curve: basis
+    # No `mermaid:` block: Quarto reads only its `theme` (any other option is ignored) and,
+    # without one, falls back to the fixed "neutral" theme instead of the light/dark colours
+    # in assets/theme/theme-*.scss
     include-after-body: ../_includes/app-embed-js.html
   typst:
     fig-format: png

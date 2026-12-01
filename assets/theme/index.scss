@@ -114,13 +114,34 @@ div.sourceCode.sourceCode {
   overflow-wrap: anywhere;
 }
 
-// Diagrams: on a phone a six-step flow would shrink to unreadable text, so let it keep a
+// ---------------------------------------------------------------- Mermaid diagrams
+// Colours come from the $mermaid-* variables in theme-light.scss / theme-dark.scss.
+// In the browser Quarto replaces the <pre> with the rendered <svg class="mermaid-js">
+// inside a plain <div>, so these rules target the SVG, not pre.mermaid-js.
+
+// mermaid's 1px arrows are hard to see at text size; !important beats mermaid's own
+// #id .edge-thickness-normal rule. Arrowheads are markers and keep their size.
+svg.mermaid-js .flowchart-link,
+svg.mermaid-js .edgePath .path {
+  stroke-width: 2.25px !important;
+}
+// Edge labels: mermaid paints a fixed light-gray backdrop (.labelBkg and the inner <p>)
+// that Quarto's theme does not cover; use the page colour so labels read in both themes
+svg.mermaid-js .edgeLabel .labelBkg,
+svg.mermaid-js .edgeLabel p {
+  background-color: var(--mermaid-label-bg-color) !important;
+}
+svg.mermaid-js span.edgeLabel {
+  color: var(--mermaid-edge-color) !important;
+}
+
+// On a phone a six-step flow would shrink to unreadable text, so let it keep a
 // readable width and scroll sideways inside its own box instead of widening the page
 @media (max-width: 575.98px) {
-  pre.mermaid-js {
+  div:has(> svg.mermaid-js) {
     overflow-x: auto;
   }
-  pre.mermaid-js svg {
+  svg.mermaid-js {
     max-width: none !important;
     min-width: 36rem;
   }
