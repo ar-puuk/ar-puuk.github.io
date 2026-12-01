@@ -67,6 +67,11 @@ $callout-color-fail:        #FF6B7F;
 // Hairline colour for tabsets, callouts and other content borders
 $pb-line:                    $pb-border-dark;
 
+// Tooltips: the page colours swapped, cream box with navy text (see theme-light.scss)
+$tooltip-bg:                 $pb-text-dark;
+$tooltip-color:              $pb-bg-0-dark;
+$tooltip-opacity:            1;
+
 // Orange that is safe for TEXT on this background (>= 4.5:1), and its hover colour
 $pb-accent-text:             $pb-secondary;
 $pb-accent-text-hover:       #F2894F;

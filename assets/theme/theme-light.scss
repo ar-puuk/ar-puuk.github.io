@@ -66,6 +66,13 @@ $callout-color-fail:        #D4283F;
 // Hairline colour for tabsets, callouts and other content borders
 $pb-line:                    $pb-border-light;
 
+// Tooltips (the code copy button's "Copied!", the dashboard card buttons): the page
+// colours swapped, navy box with cream text. Bootstrap's default paints the text in the
+// page background colour on a black box, which is unreadable in the dark theme.
+$tooltip-bg:                 $pb-text-light;
+$tooltip-color:              $pb-bg-0;
+$tooltip-opacity:            1;
+
 // Orange that is safe for TEXT on this background (>= 4.5:1), and its hover colour
 $pb-accent-text:             #B8531F;
 $pb-accent-text-hover:       $pb-secondary-light;
