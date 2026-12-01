@@ -23,24 +23,36 @@ format:
 <!--
 How to re-render this post with live results (e.g. on a new machine):
   1. Restore the environments from the project root: renv::restore() in R, `uv sync` for Python.
-  2. Start ORS with the Nepal map on port 8080 by following this post (steps 1 to 5).
+  2. Start Docker Desktop (port 8080 must be free).
   3. quarto render posts/local-openrouteservice/index.qmd
+The setup chunk starts this post's own Nepal ORS server (_ors/, see _ors/ors-server.R) if nothing
+answers on port 8080: the first time it downloads the map and builds the graphs (a few minutes),
+later starts take seconds. The last chunk stops the server again if this render started it.
+By hand: Rscript posts/local-openrouteservice/_ors/ors-server.R up|down
 The post has `freeze: true`, so site renders reuse _freeze/posts/local-openrouteservice and never
-re-run it; rendering this file directly (step 3) is what refreshes the results.
-Without a running server and without _freeze, the page still renders: the R and Python
-chunks are skipped and a "Results not shown" note appears above them.
+re-run it (or start the server); rendering this file directly (step 3) is what refreshes the results.
+If the server cannot be started (Docker not running, port 8080 taken by another container), the
+render stops with an error rather than replace the saved results with a page without maps.
+Only without _freeze (and without a server) does the page render with the R and Python chunks
+skipped and a "Results not shown" note above them.
 -->
 
 ```{r}
 #| label: setup
 #| include: false
 
-# Is a local ORS server answering? The examples below only run when it is.
-ors_ready <- tryCatch(
-  identical(jsonlite::fromJSON("http://localhost:8080/ors/v2/health")$status, "ready"),
-  error = function(e) FALSE,
-  warning = function(w) FALSE
-)
+# A local ORS server on port 8080: use one that is already running, otherwise start this
+# post's own Nepal server (_ors/ors-server.R). The examples below only run when it is ready.
+source(here::here("posts", "local-openrouteservice", "_ors", "ors-server.R"))
+ors_started <- ors_up()
+ors_ready <- ors_is_ready()
+
+# Without a server the examples would be skipped. If this post has saved results, stop here
+# instead of quietly replacing them with a page that has no maps (the ORS: lines above say why).
+if (!ors_ready && dir.exists(here::here("_freeze", "posts", "local-openrouteservice"))) {
+  stop("No ORS server is ready (see the ORS: lines above). Stopping, so the saved results in ",
+       "_freeze/posts/local-openrouteservice are not replaced by a page without maps.", call. = FALSE)
+}
 
 # R examples: need ORS plus the packages
 run_r <- ors_ready &&
@@ -1151,3 +1163,11 @@ Check how much memory Docker can use with `docker info`; look for **Total Memory
 ## Wrapping up
 
 Five things are all it takes: Docker, a folder, a map file, two short settings files and `docker compose up -d`. After that, the routing engine behind openrouteservice.org runs on your own computer, for whichever part of the world you need, with no key and no daily limit, and your R or Python code only needs a different address.
+
+```{r}
+#| label: teardown
+#| include: false
+
+# Stop the ORS server again if the setup chunk started it
+if (isTRUE(ors_started)) ors_down()
+```

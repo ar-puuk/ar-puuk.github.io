@@ -1,0 +1,23 @@
+# ORS settings for this post's Nepal server (the same ones the post walks through).
+# The map file is downloaded into ../files by ors-server.R; the graphs are built into
+# ../graphs on the first start. Neither is committed.
+ors:
+  engine:
+    profile_default:
+      build:
+        source_file: /home/ors/files/nepal-latest.osm.pbf
+      service:
+        maximum_distance: 1000000
+    profiles:
+      driving-car:
+        enabled: true
+      cycling-regular:
+        enabled: true
+      foot-walking:
+        enabled: true
+  endpoints:
+    isochrones:
+      maximum_locations: 100
+      maximum_intervals: 10
+    matrix:
+      maximum_routes: 100000

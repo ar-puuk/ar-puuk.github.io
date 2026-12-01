@@ -1,0 +1,15 @@
+# The Nepal ORS server this post's examples run against. Started and stopped by
+# ors-server.R (from the post's setup chunk, or by hand: Rscript ors-server.R up|down).
+# Same image, port and memory as the post's own instructions.
+services:
+  ors-app:
+    image: openrouteservice/openrouteservice:v10.1.1
+    container_name: ors-post-nepal
+    ports:
+      - "8080:8082"
+    volumes:
+      - ./ors-docker:/home/ors
+    environment:
+      REBUILD_GRAPHS: "false"   # graphs are built once, on the first start, then reused
+      XMS: 1g
+      XMX: 4g
