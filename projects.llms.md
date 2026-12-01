@@ -6,7 +6,7 @@ Step-by-step guide to running your own openrouteservice routing server with Dock
 
 Nov 2026
 
-31 min
+39 min
 
 [![UGRC Lite vector basemap of downtown Salt Lake City and Liberty Park, rendered by basemapper, with street names, TRAX lines and highway shields.](./posts/basemapper/ugrc_lite_vector.png)](posts/basemapper/index.llms.md)
 

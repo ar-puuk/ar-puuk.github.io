@@ -8,13 +8,13 @@ This guide assumes you have never used Docker. It works for any region in the wo
 
 - **A 64-bit computer** running Windows 10 (22H2) or 11, macOS 13 or later (Intel or Apple Silicon), or a recent Linux distribution.
 
-- **Memory (RAM).** ORS holds the road network in memory, so memory decides which regions you can build. A rough guide for the three profiles used here (car, bike, walk):
+- **Memory (RAM).** ORS holds the road network in memory, so memory decides which regions you can build. A rough guide for the three profiles used here (car, bike, walk); [how much memory to give ORS](#memory) shows how to work it out for your own region:
 
   | Region (example) | Map file | Memory for ORS | Computer RAM |
   |----|----|----|----|
   | A city or small country (Monaco, Luxembourg) | under 50 MB | 1 GB | 8 GB |
-  | A country or US state (Nepal, Utah) | 150 to 500 MB | 3 to 4 GB | 8 to 16 GB |
-  | A large country (Germany, France) | 4 to 5 GB | 24 GB or more | 32 GB or more |
+  | A country or US state (Nepal, Utah) | 150 to 500 MB | 2 to 4 GB | 8 to 16 GB |
+  | A large country (Germany, France) | 4 to 5 GB | about 30 GB | 64 GB |
 
 - **Disk space.** Roughly 6 to 10 times the map file size, for the map file, the built graphs and the elevation data ORS downloads (Nepal: 0.4 GB of map became about 2.4 GB in total), plus about 750 MB for the ORS image.
 
@@ -123,16 +123,25 @@ On Arch, use `sudo pacman -S docker docker-compose` and `sudo systemctl enable -
 
 Everything for your routing server lives in one folder. At the end of the guide it will look like this:
 
-    ors-local/
-    ├── docker-compose.yml         you write this (step 4)
-    └── ors-docker/
-        ├── config/
-        │   └── ors-config.yml     you write this (step 4)
-        ├── files/
-        │   └── nepal-latest.osm.pbf   the map (step 3)
-        ├── graphs/                built by ORS
-        ├── elevation_cache/       downloaded by ORS
-        └── logs/                  written by ORS
+``` markdown
+ors-local/
+├── docker-compose.yml             <!-- <1> -->
+└── ors-docker/
+    ├── config/
+    │   └── ors-config.yml         <!-- <2> -->
+    ├── files/
+    │   └── nepal-latest.osm.pbf   <!-- <3> -->
+    ├── graphs/                    <!-- <4> -->
+    ├── elevation_cache/           <!-- <5> -->
+    └── logs/                      <!-- <6> -->
+```
+
+1.  You write this in [step 4](#settings): which ORS version to run, the port, and how much memory to use.
+2.  You write this in [step 4](#settings): which map file to read and which travel modes to build.
+3.  The map, downloaded in [step 3](#download-map).
+4.  The routing graphs, built by ORS from the map. Delete this folder to make ORS build them again.
+5.  Elevation data, downloaded by ORS during the first build.
+6.  ORS’s log files, written while it runs.
 
 ##  Windows
 
@@ -325,7 +334,7 @@ ors:
       maximum_routes: 100000
 ```
 
-1.  The map file, as ORS sees it inside the container: `/home/ors/files/` is your `ors-docker/files` folder.
+1.  The map file, as ORS sees it inside the container: `/home/ors/files/` is your `ors-docker/files` folder. The container is always Linux, so this path is the same on Windows, macOS and Linux. Change only the file name, and never replace it with a path on your computer such as `C:\Users\...`.
 2.  Longest route allowed, in metres. The built-in default is 100 km; this raises it to 1,000 km so long routes (Kathmandu to Pokhara is about 200 km) work.
 3.  The travel modes to build. Each extra profile costs build time and memory. Others you can add: `driving-hgv` (trucks), `cycling-road`, `cycling-mountain`, `cycling-electric`, `foot-hiking` and `wheelchair`.
 4.  Your server, your limits. Out of the box a local ORS accepts only one isochrone band per request and a few thousand matrix cells; these raise them. The full list of settings is in the [ORS configuration docs](https://giscience.github.io/openrouteservice/run-instance/configuration/).
@@ -696,9 +705,119 @@ You can keep several map files in `ors-docker/files`; only the one named in `sou
 
 ORS’s own rule of thumb for `XMX` is
 
-$$\text{XMX} \approx \text{map file size (GB)} \times \text{number of profiles} \times 2$$
+$$\text{XMX} \approx \text{map size (GB)} \times \text{profiles} \times 2$$
 
 For Nepal, 0.4 GB × 3 profiles × 2 ≈ 2.4 GB, rounded up to `4g` for headroom. For Germany with the same three profiles it is 4.9 × 3 × 2 ≈ 30 GB, which is why big countries need big machines (or fewer profiles).
+
+Or let the calculator do it. Type the size of your map file (Geofabrik lists it next to the download link, and File Explorer, Finder or `ls -l` shows it once downloaded), tick the travel modes you plan to build, and pick how much RAM your computer has.
+
+``` js
+viewof sizeMB = Inputs.range([1, 50000], {label: "Map file size (MB)", value: 396, step: 1, transform: Math.log})
+```
+
+Type your file’s size in the box, or drag. For example: Nepal 396, Utah 165, Germany 4,667.
+
+``` js
+viewof profiles = Inputs.checkbox(allProfiles, {label: "Travel modes", value: allProfiles.slice(0, 3), format: d => d.label})
+```
+
+``` js
+viewof ram = Inputs.radio([8, 16, 32, 64, 128], {label: "Your computer's RAM", value: 16, format: d => `${d} GB`})
+```
+
+``` js
+{
+  const fmt = (x, d = 1) => x.toLocaleString("en-US", {maximumFractionDigits: d});
+  if (calc.status === "none") {
+    return html`<div class="ors-calc-result"><div class="ors-calc-status none"><strong>Pick at least one travel mode.</strong></div></div>`;
+  }
+
+  // The bar: ORS, Java overhead and the system share of the computer's RAM
+  const total = Math.max(ram, calc.docker + calc.reserve);
+  const pct = x => `${(100 * Math.max(0, x) / total).toFixed(2)}%`;
+  const free = ram - calc.docker - calc.reserve;
+
+  // The lines to paste into docker-compose.yml, with a working Copy button
+  const snippet = `XMS: ${calc.xms}g\nXMX: ${calc.xmx}g`;
+  const button = html`<button type="button" aria-label="Copy the XMS and XMX lines">Copy</button>`;
+  button.addEventListener("click", () => {
+    navigator.clipboard?.writeText(snippet);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+
+  const dockerLimit = calc.docker > ram / 2
+    ? " Docker Desktop on Windows and macOS may start with a lower memory limit than this: raise it as shown below."
+    : "";
+  const message = {
+    ok: html`<strong>Fits comfortably on a ${ram} GB computer.</strong>That leaves about ${fmt(free, 0)} GB free for everything else.${dockerLimit}`,
+    tight: html`<strong>Tight on a ${ram} GB computer.</strong>It fits, but leaves little room for anything else. Close other programs while ORS builds, or turn off a travel mode you do not need.${dockerLimit}`,
+    over: html`<strong>Too much for a ${ram} GB computer.</strong>Turn off travel modes you do not need, use a smaller region (one city instead of a whole country), or use a machine with more memory.`
+  }[calc.status];
+
+  return html`<div class="ors-calc-result">
+    <div class="ors-calc-stats">
+      <div class="ors-calc-stat primary">
+        <span class="label">Set XMX to</span>
+        <span class="value">${calc.xmx}g</span>
+        <span class="note">${fmt(calc.gb, 2)} GB × ${calc.n} ${calc.n === 1 ? "profile" : "profiles"} × 2 ≈ ${fmt(calc.base)} GB, rounded up, plus 1 GB to spare</span>
+      </div>
+      <div class="ors-calc-stat">
+        <span class="label">Docker needs at least</span>
+        <span class="value">${calc.docker} GB</span>
+        <span class="note">XMX plus about 1 GB that Java uses on top</span>
+      </div>
+    </div>
+    <div>
+      <div class="ors-calc-bar" role="img" aria-label="${calc.docker} GB for ORS and about ${calc.reserve} GB for the system, out of ${ram} GB">
+        <span class="xmx" style="width:${pct(calc.xmx)}"></span>
+        <span class="java" style="width:${pct(1)}"></span>
+        <span class="system" style="width:${pct(calc.reserve)}"></span>
+      </div>
+      <div class="ors-calc-legend">
+        <span><i class="xmx"></i>ORS (XMX)</span>
+        <span><i class="java"></i>Java overhead</span>
+        <span><i class="system"></i>System and other programs (~${calc.reserve} GB)</span>
+        <span><i class="free"></i>Free of ${ram} GB</span>
+      </div>
+    </div>
+    <div class="ors-calc-snippet">
+      <div><div class="hint">In docker-compose.yml</div><code>${snippet}</code></div>
+      ${button}
+    </div>
+    <div class="ors-calc-status ${calc.status}">${message}</div>
+  </div>`;
+}
+```
+
+``` js
+allProfiles = [
+  {id: "driving-car", label: "Car (driving-car)"},
+  {id: "cycling-regular", label: "Bike (cycling-regular)"},
+  {id: "foot-walking", label: "Walk (foot-walking)"},
+  {id: "driving-hgv", label: "Truck (driving-hgv)"},
+  {id: "cycling-road", label: "Road bike (cycling-road)"},
+  {id: "cycling-mountain", label: "Mountain bike (cycling-mountain)"},
+  {id: "cycling-electric", label: "E-bike (cycling-electric)"},
+  {id: "foot-hiking", label: "Hiking (foot-hiking)"},
+  {id: "wheelchair", label: "Wheelchair (wheelchair)"}
+]
+
+calc = {
+  const gb = sizeMB / 1024;
+  const n = profiles.length;
+  const base = gb * n * 2;                          // ORS's rule of thumb
+  const xmx = n === 0 ? 0 : Math.ceil(base) + 1;    // rounded up, plus 1 GB to spare
+  const xms = xmx <= 8 ? 1 : Math.round(xmx / 4);
+  const docker = xmx + 1;                           // Java uses about 1 GB on top of XMX
+  const reserve = 4;                                // the operating system and other programs
+  const status = n === 0 ? "none"
+    : docker + reserve <= ram ? "ok"
+    : docker + 2 <= ram ? "tight"
+    : "over";
+  return {gb, n, base, xmx, xms, docker, reserve, status};
+}
+```
 
 Docker itself also has a memory ceiling, and `XMX` has to fit under it:
 
