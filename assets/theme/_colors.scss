@@ -1,4 +1,12 @@
+/*-- scss:defaults --*/
+
 // Color Variables with pb- prefix
+//
+// A theme layer of its own, listed LAST in every theme list (_quarto.yml, 404*.qmd,
+// dashboards/*.qmd). Quarto stacks the layers' defaults in reverse order, so this one
+// comes first and the $pb-* colours are declared before anything uses them. (Through an
+// @import they still compiled, but Quarto's pre-compile check cannot see into imports and
+// printed a "variable used before declaration" warning for every use.)
 // Based on the colors from silviacanelon.com
 
 // Primary colors (navy blue family)

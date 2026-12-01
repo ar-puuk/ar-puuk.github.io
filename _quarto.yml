@@ -129,10 +129,14 @@ format:
         - cosmo
         - assets/theme/index.scss
         - assets/theme/theme-light.scss
+        # last on purpose: Quarto puts the last layer's defaults first, so the $pb-* colours
+        # are declared before index.scss and the theme file use them
+        - assets/theme/_colors.scss
       dark:
         # - "darkly"
         - assets/theme/index.scss
         - assets/theme/theme-dark.scss
+        - assets/theme/_colors.scss
     mainfont: "Poppins"
     monofont: "Fira Code"
     css: assets/css/index.css

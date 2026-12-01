@@ -27,10 +27,12 @@ theme:
     - cosmo
     - assets/theme/index.scss
     - assets/theme/theme-light.scss
+    - assets/theme/_colors.scss
   dark:
     # - "darkly"
     - assets/theme/index.scss
     - assets/theme/theme-dark.scss
+    - assets/theme/_colors.scss
 mainfont: "Poppins"
 monofont: "Fira Code"
 css: assets/css/index.css
