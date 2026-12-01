@@ -74,14 +74,38 @@ This guide assumes you have never used Docker. It works for any region in the wo
 
 ## What you need
 
+```{=html}
+<style>
+/* Wide tables scroll sideways inside their own box on small screens, not the whole page */
+.ors-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ors-table-scroll table { min-width: 34rem; margin-bottom: 0.5rem; }
+/* Long URLs and names in code, links and headings wrap instead of pushing the page wider on phones */
+main pre code, main p a { overflow-wrap: anywhere; }
+main pre:not(.sourceCode) code { white-space: pre-wrap; }
+.code-with-filename-file pre, .code-with-filename-file pre strong { white-space: pre-wrap; overflow-wrap: anywhere; }
+main :is(h2, h3, h4) code { overflow-wrap: anywhere; white-space: normal; }
+/* "openrouteservice" is one long word in the title: on phones the Code button moves below it */
+@media (max-width: 575.98px) {
+  .quarto-title div:has(> .code-tools-button) { flex-wrap: wrap; row-gap: 0.25rem; }
+}
+/* The memory formula scrolls sideways inside its own box on small screens */
+main .katex-display { overflow-x: auto; overflow-y: hidden; padding-bottom: 0.25rem; }
+@media (max-width: 420px) { main .katex-display { font-size: 0.8em; } }
+</style>
+```
+
 - **A 64-bit computer** running Windows 10 (22H2) or 11, macOS 13 or later (Intel or Apple Silicon), or a recent Linux distribution.
-- **Memory (RAM).** ORS holds the road network in memory, so memory decides which regions you can build. A rough guide for the three profiles used here (car, bike, walk):
+- **Memory (RAM).** ORS holds the road network in memory, so memory decides which regions you can build. A rough guide for the three profiles used here (car, bike, walk); [how much memory to give ORS](#memory) shows how to work it out for your own region:
+
+  ::: {.ors-table-scroll}
 
   | Region (example) | Map file | Memory for ORS | Computer RAM |
   |---|---|---|---|
   | A city or small country (Monaco, Luxembourg) | under 50 MB | 1 GB | 8 GB |
-  | A country or US state (Nepal, Utah) | 150 to 500 MB | 3 to 4 GB | 8 to 16 GB |
-  | A large country (Germany, France) | 4 to 5 GB | 24 GB or more | 32 GB or more |
+  | A country or US state (Nepal, Utah) | 150 to 500 MB | 2 to 4 GB | 8 to 16 GB |
+  | A large country (Germany, France) | 4 to 5 GB | about 30 GB | 64 GB |
+
+  :::
 
 - **Disk space.** Roughly 6 to 10 times the map file size, for the map file, the built graphs and the elevation data ORS downloads (Nepal: 0.4 GB of map became about 2.4 GB in total), plus about 750 MB for the ORS image.
 - **An internet connection** for the first setup. After the build, ORS works offline.
@@ -193,18 +217,24 @@ On Arch, use `sudo pacman -S docker docker-compose` and `sudo systemctl enable -
 
 Everything for your routing server lives in one folder. At the end of the guide it will look like this:
 
-```
+```markdown
 ors-local/
-├── docker-compose.yml         you write this (step 4)
+├── docker-compose.yml             <!-- <1> -->
 └── ors-docker/
     ├── config/
-    │   └── ors-config.yml     you write this (step 4)
+    │   └── ors-config.yml         <!-- <2> -->
     ├── files/
-    │   └── nepal-latest.osm.pbf   the map (step 3)
-    ├── graphs/                built by ORS
-    ├── elevation_cache/       downloaded by ORS
-    └── logs/                  written by ORS
+    │   └── nepal-latest.osm.pbf   <!-- <3> -->
+    ├── graphs/                    <!-- <4> -->
+    ├── elevation_cache/           <!-- <5> -->
+    └── logs/                      <!-- <6> -->
 ```
+1. You write this in [step 4](#settings): which ORS version to run, the port, and how much memory to use.
+2. You write this in [step 4](#settings): which map file to read and which travel modes to build.
+3. The map, downloaded in [step 3](#download-map).
+4. The routing graphs, built by ORS from the map. Delete this folder to make ORS build them again.
+5. Elevation data, downloaded by ORS during the first build.
+6. ORS's log files, written while it runs.
 
 ::: {.panel-tabset group="os"}
 
@@ -419,7 +449,7 @@ ors:
       maximum_routes: 100000
 ```
 
-1. The map file, as ORS sees it inside the container: `/home/ors/files/` is your `ors-docker/files` folder.
+1. The map file, as ORS sees it inside the container: `/home/ors/files/` is your `ors-docker/files` folder. The container is always Linux, so this path is the same on Windows, macOS and Linux. Change only the file name, and never replace it with a path on your computer such as `C:\Users\...`.
 2. Longest route allowed, in metres. The built-in default is 100 km; this raises it to 1,000 km so long routes (Kathmandu to Pokhara is about 200 km) work.
 3. The travel modes to build. Each extra profile costs build time and memory. Others you can add: `driving-hgv` (trucks), `cycling-road`, `cycling-mountain`, `cycling-electric`, `foot-hiking` and `wheelchair`.
 4. Your server, your limits. Out of the box a local ORS accepts only one isochrone band per request and a few thousand matrix cells; these raise them. The full list of settings is in the [ORS configuration docs](https://giscience.github.io/openrouteservice/run-instance/configuration/).
@@ -841,10 +871,222 @@ You can keep several map files in `ors-docker/files`; only the one named in `sou
 ORS's own rule of thumb for `XMX` is
 
 $$
-\text{XMX} \approx \text{map file size (GB)} \times \text{number of profiles} \times 2
+\text{XMX} \approx \text{map size (GB)} \times \text{profiles} \times 2
 $$
 
 For Nepal, 0.4 GB × 3 profiles × 2 ≈ 2.4 GB, rounded up to `4g` for headroom. For Germany with the same three profiles it is 4.9 × 3 × 2 ≈ 30 GB, which is why big countries need big machines (or fewer profiles).
+
+::: {.content-visible when-format="html"}
+
+Or let the calculator do it. Type the size of your map file (Geofabrik lists it next to the download link, and File Explorer, Finder or `ls -l` shows it once downloaded), tick the travel modes you plan to build, and pick how much RAM your computer has.
+
+```{=html}
+<style>
+.ors-calc {
+  --calc-accent: var(--bs-link-color, #007EA7);
+  --calc-line: color-mix(in srgb, currentColor 16%, transparent);
+  --calc-soft: color-mix(in srgb, currentColor 5%, transparent);
+  --calc-muted: color-mix(in srgb, currentColor 65%, transparent);
+  margin: 1.25rem 0 1.75rem;
+  border: 1px solid var(--calc-line);
+  border-radius: var(--pb-radius, 8px);
+  overflow: hidden;
+}
+.ors-calc .cell-output-display { margin: 0 !important; overflow: visible !important; }
+.ors-calc .cell { margin: 0; }
+
+/* Top: the inputs */
+.ors-calc-inputs { padding: 1.1rem 1.25rem 0.4rem; background: var(--calc-soft); border-bottom: 1px solid var(--calc-line); }
+.ors-calc-inputs form {
+  --label-width: 9.5rem;
+  --input-width: 100%;
+  width: 100%; max-width: none; margin: 0 0 0.9rem;
+}
+.ors-calc-inputs form > label { font-weight: 600; font-size: 0.9rem; }
+.ors-calc-inputs form div label { font-size: 0.88rem; margin-right: 1.1rem; white-space: nowrap; }
+.ors-calc-inputs input[type="range"],
+.ors-calc-inputs input[type="checkbox"],
+.ors-calc-inputs input[type="radio"] { accent-color: var(--calc-accent); }
+.ors-calc-inputs input[type="number"] {
+  width: 6.5rem; font-variant-numeric: tabular-nums; color: inherit; background: var(--bs-body-bg, transparent);
+  border: 1px solid var(--calc-line); border-radius: var(--pb-radius-sm, 4px); padding: 0.15rem 0.4rem;
+}
+.ors-calc-hint { margin: -0.55rem 0 0.9rem calc(9.5rem + 1px); font-size: 0.78rem; color: var(--calc-muted); }
+
+/* Bottom: the result */
+.ors-calc-result { display: flex; flex-direction: column; gap: 0.95rem; padding: 1.1rem 1.25rem 1.25rem; }
+.ors-calc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.ors-calc-stat { padding: 0.85rem 1rem; border: 1px solid var(--calc-line); border-radius: var(--pb-radius, 8px); }
+.ors-calc-stat.primary { border-color: color-mix(in srgb, var(--calc-accent) 55%, transparent); background: color-mix(in srgb, var(--calc-accent) 7%, transparent); }
+.ors-calc-stat .label { display: block; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--calc-muted); }
+.ors-calc-stat .value { display: block; margin: 0.1rem 0 0.2rem; font-size: 2.25rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ors-calc-stat.primary .value { color: var(--calc-accent); }
+.ors-calc-stat .note { display: block; font-size: 0.8rem; line-height: 1.4; color: var(--calc-muted); }
+
+.ors-calc-bar { display: flex; height: 0.8rem; border-radius: 999px; overflow: hidden; background: var(--calc-line); }
+.ors-calc-bar span { height: 100%; transition: width 0.25s ease; }
+.ors-calc-bar .xmx, .ors-calc-legend .xmx { background: var(--calc-accent); }
+.ors-calc-bar .java, .ors-calc-legend .java { background: color-mix(in srgb, var(--calc-accent) 40%, transparent); }
+.ors-calc-bar .system, .ors-calc-legend .system { background: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 35%, transparent) 0 2px, transparent 2px 6px); }
+.ors-calc-legend .free { background: var(--calc-line); }
+.ors-calc-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.5rem; font-size: 0.78rem; color: var(--calc-muted); }
+.ors-calc-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: -0.05rem; }
+
+.ors-calc-snippet {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.85rem; border: 1px solid var(--calc-line); border-radius: var(--pb-radius-sm, 4px);
+}
+.ors-calc-snippet .hint { font-size: 0.78rem; color: var(--calc-muted); }
+.ors-calc-snippet code { display: block; background: none !important; padding: 0 !important; white-space: pre; font-size: 0.88rem; }
+.ors-calc-snippet button {
+  flex: none; font: inherit; font-size: 0.8rem; padding: 0.25rem 0.8rem; cursor: pointer; color: inherit;
+  background: transparent; border: 1px solid var(--calc-line); border-radius: var(--pb-radius-sm, 4px);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.ors-calc-snippet button:hover, .ors-calc-snippet button:focus-visible { border-color: var(--calc-accent); color: var(--calc-accent); }
+
+.ors-calc-status { padding: 0.7rem 0.9rem; border-left: 4px solid; border-radius: 0 var(--pb-radius-sm, 4px) var(--pb-radius-sm, 4px) 0; font-size: 0.88rem; line-height: 1.45; }
+.ors-calc-status strong { display: block; }
+.ors-calc-status.ok    { border-color: #198754; background: color-mix(in srgb, #198754 12%, transparent); }
+.ors-calc-status.tight { border-color: #d9a400; background: color-mix(in srgb, #d9a400 15%, transparent); }
+.ors-calc-status.over  { border-color: #DC3545; background: color-mix(in srgb, #DC3545 12%, transparent); }
+.ors-calc-status.none  { border-color: var(--calc-line); background: var(--calc-soft); }
+
+@media (max-width: 600px) {
+  .ors-calc-inputs, .ors-calc-result { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .ors-calc-inputs form { --label-width: 100%; }
+  .ors-calc-hint { margin-left: 0; }
+  .ors-calc-stats { grid-template-columns: minmax(0, 1fr); }
+  .ors-calc-stat .value { font-size: 1.9rem; }
+}
+</style>
+```
+
+::::: {.ors-calc}
+
+:::: {.ors-calc-inputs}
+
+```{ojs}
+//| echo: false
+viewof sizeMB = Inputs.range([1, 50000], {label: "Map file size (MB)", value: 396, step: 1, transform: Math.log})
+```
+
+::: {.ors-calc-hint}
+Type your file's size in the box, or drag. For example: Nepal 396, Utah 165, Germany 4,667.
+:::
+
+```{ojs}
+//| echo: false
+viewof profiles = Inputs.checkbox(allProfiles, {label: "Travel modes", value: allProfiles.slice(0, 3), format: d => d.label})
+```
+
+```{ojs}
+//| echo: false
+viewof ram = Inputs.radio([8, 16, 32, 64, 128], {label: "Your computer's RAM", value: 16, format: d => `${d} GB`})
+```
+
+::::
+
+```{ojs}
+//| echo: false
+{
+  const fmt = (x, d = 1) => x.toLocaleString("en-US", {maximumFractionDigits: d});
+  if (calc.status === "none") {
+    return html`<div class="ors-calc-result"><div class="ors-calc-status none"><strong>Pick at least one travel mode.</strong></div></div>`;
+  }
+
+  // The bar: ORS, Java overhead and the system share of the computer's RAM
+  const total = Math.max(ram, calc.docker + calc.reserve);
+  const pct = x => `${(100 * Math.max(0, x) / total).toFixed(2)}%`;
+  const free = ram - calc.docker - calc.reserve;
+
+  // The lines to paste into docker-compose.yml, with a working Copy button
+  const snippet = `XMS: ${calc.xms}g\nXMX: ${calc.xmx}g`;
+  const button = html`<button type="button" aria-label="Copy the XMS and XMX lines">Copy</button>`;
+  button.addEventListener("click", () => {
+    navigator.clipboard?.writeText(snippet);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+
+  const dockerLimit = calc.docker > ram / 2
+    ? " Docker Desktop on Windows and macOS may start with a lower memory limit than this: raise it as shown below."
+    : "";
+  const message = {
+    ok: html`<strong>Fits comfortably on a ${ram} GB computer.</strong>That leaves about ${fmt(free, 0)} GB free for everything else.${dockerLimit}`,
+    tight: html`<strong>Tight on a ${ram} GB computer.</strong>It fits, but leaves little room for anything else. Close other programs while ORS builds, or turn off a travel mode you do not need.${dockerLimit}`,
+    over: html`<strong>Too much for a ${ram} GB computer.</strong>Turn off travel modes you do not need, use a smaller region (one city instead of a whole country), or use a machine with more memory.`
+  }[calc.status];
+
+  return html`<div class="ors-calc-result">
+    <div class="ors-calc-stats">
+      <div class="ors-calc-stat primary">
+        <span class="label">Set XMX to</span>
+        <span class="value">${calc.xmx}g</span>
+        <span class="note">${fmt(calc.gb, 2)} GB × ${calc.n} ${calc.n === 1 ? "profile" : "profiles"} × 2 ≈ ${fmt(calc.base)} GB, rounded up, plus 1 GB to spare</span>
+      </div>
+      <div class="ors-calc-stat">
+        <span class="label">Docker needs at least</span>
+        <span class="value">${calc.docker} GB</span>
+        <span class="note">XMX plus about 1 GB that Java uses on top</span>
+      </div>
+    </div>
+    <div>
+      <div class="ors-calc-bar" role="img" aria-label="${calc.docker} GB for ORS and about ${calc.reserve} GB for the system, out of ${ram} GB">
+        <span class="xmx" style="width:${pct(calc.xmx)}"></span>
+        <span class="java" style="width:${pct(1)}"></span>
+        <span class="system" style="width:${pct(calc.reserve)}"></span>
+      </div>
+      <div class="ors-calc-legend">
+        <span><i class="xmx"></i>ORS (XMX)</span>
+        <span><i class="java"></i>Java overhead</span>
+        <span><i class="system"></i>System and other programs (~${calc.reserve} GB)</span>
+        <span><i class="free"></i>Free of ${ram} GB</span>
+      </div>
+    </div>
+    <div class="ors-calc-snippet">
+      <div><div class="hint">In docker-compose.yml</div><code>${snippet}</code></div>
+      ${button}
+    </div>
+    <div class="ors-calc-status ${calc.status}">${message}</div>
+  </div>`;
+}
+```
+
+:::::
+
+```{ojs}
+//| echo: false
+//| output: false
+allProfiles = [
+  {id: "driving-car", label: "Car (driving-car)"},
+  {id: "cycling-regular", label: "Bike (cycling-regular)"},
+  {id: "foot-walking", label: "Walk (foot-walking)"},
+  {id: "driving-hgv", label: "Truck (driving-hgv)"},
+  {id: "cycling-road", label: "Road bike (cycling-road)"},
+  {id: "cycling-mountain", label: "Mountain bike (cycling-mountain)"},
+  {id: "cycling-electric", label: "E-bike (cycling-electric)"},
+  {id: "foot-hiking", label: "Hiking (foot-hiking)"},
+  {id: "wheelchair", label: "Wheelchair (wheelchair)"}
+]
+
+calc = {
+  const gb = sizeMB / 1024;
+  const n = profiles.length;
+  const base = gb * n * 2;                          // ORS's rule of thumb
+  const xmx = n === 0 ? 0 : Math.ceil(base) + 1;    // rounded up, plus 1 GB to spare
+  const xms = xmx <= 8 ? 1 : Math.round(xmx / 4);
+  const docker = xmx + 1;                           // Java uses about 1 GB on top of XMX
+  const reserve = 4;                                // the operating system and other programs
+  const status = n === 0 ? "none"
+    : docker + reserve <= ram ? "ok"
+    : docker + 2 <= ram ? "tight"
+    : "over";
+  return {gb, n, base, xmx, xms, docker, reserve, status};
+}
+```
+
+:::
 
 Docker itself also has a memory ceiling, and `XMX` has to fit under it:
 
