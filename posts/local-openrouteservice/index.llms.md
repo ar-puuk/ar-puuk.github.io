@@ -712,6 +712,35 @@ For Nepal, 0.4 GB × 3 profiles × 2 ≈ 2.4 GB, rounded up to `4g` for headroom
 Or let the calculator do it. Type the size of your map file (Geofabrik lists it next to the download link, and File Explorer, Finder or `ls -l` shows it once downloaded), tick the travel modes you plan to build, and pick how much RAM your computer has.
 
 ``` js
+allProfiles = [
+  {id: "driving-car", label: "Car (driving-car)"},
+  {id: "cycling-regular", label: "Bike (cycling-regular)"},
+  {id: "foot-walking", label: "Walk (foot-walking)"},
+  {id: "driving-hgv", label: "Truck (driving-hgv)"},
+  {id: "cycling-road", label: "Road bike (cycling-road)"},
+  {id: "cycling-mountain", label: "Mountain bike (cycling-mountain)"},
+  {id: "cycling-electric", label: "E-bike (cycling-electric)"},
+  {id: "foot-hiking", label: "Hiking (foot-hiking)"},
+  {id: "wheelchair", label: "Wheelchair (wheelchair)"}
+]
+
+calc = {
+  const gb = sizeMB / 1024;
+  const n = profiles.length;
+  const base = gb * n * 2;                          // ORS's rule of thumb
+  const xmx = n === 0 ? 0 : Math.ceil(base) + 1;    // rounded up, plus 1 GB to spare
+  const xms = xmx <= 8 ? 1 : Math.round(xmx / 4);
+  const docker = xmx + 1;                           // Java uses about 1 GB on top of XMX
+  const reserve = 4;                                // the operating system and other programs
+  const status = n === 0 ? "none"
+    : docker + reserve <= ram ? "ok"
+    : docker + 2 <= ram ? "tight"
+    : "over";
+  return {gb, n, base, xmx, xms, docker, reserve, status};
+}
+```
+
+``` js
 viewof sizeMB = Inputs.range([1, 50000], {label: "Map file size (MB)", value: 396, step: 1, transform: Math.log})
 ```
 
@@ -787,35 +816,6 @@ viewof ram = Inputs.radio([8, 16, 32, 64, 128], {label: "Your computer's RAM", v
     </div>
     <div class="ors-calc-status ${calc.status}">${message}</div>
   </div>`;
-}
-```
-
-``` js
-allProfiles = [
-  {id: "driving-car", label: "Car (driving-car)"},
-  {id: "cycling-regular", label: "Bike (cycling-regular)"},
-  {id: "foot-walking", label: "Walk (foot-walking)"},
-  {id: "driving-hgv", label: "Truck (driving-hgv)"},
-  {id: "cycling-road", label: "Road bike (cycling-road)"},
-  {id: "cycling-mountain", label: "Mountain bike (cycling-mountain)"},
-  {id: "cycling-electric", label: "E-bike (cycling-electric)"},
-  {id: "foot-hiking", label: "Hiking (foot-hiking)"},
-  {id: "wheelchair", label: "Wheelchair (wheelchair)"}
-]
-
-calc = {
-  const gb = sizeMB / 1024;
-  const n = profiles.length;
-  const base = gb * n * 2;                          // ORS's rule of thumb
-  const xmx = n === 0 ? 0 : Math.ceil(base) + 1;    // rounded up, plus 1 GB to spare
-  const xms = xmx <= 8 ? 1 : Math.round(xmx / 4);
-  const docker = xmx + 1;                           // Java uses about 1 GB on top of XMX
-  const reserve = 4;                                // the operating system and other programs
-  const status = n === 0 ? "none"
-    : docker + reserve <= ram ? "ok"
-    : docker + 2 <= ram ? "tight"
-    : "over";
-  return {gb, n, base, xmx, xms, docker, reserve, status};
 }
 ```
 
