@@ -242,11 +242,11 @@ Jan 2026
 
 ### [Nepal Electoral Constituency GeoJSON](posts/nepal-election-geojson/index.llms.md)
 
-Scraping a constituency map from an election results site, converting its SVG paths to GIS geometry, and georeferencing it against ward boundaries in R.
+Scraping a constituency map from an election results site, converting its SVG paths to GIS geometry, georeferencing it, and rebuilding exact boundaries from wards in R.
 
 Jan 2026
 
-9 min
+28 min
 
 ### [Housing Site Evaluator](work/housing-site-evaluator/index.llms.md)
 
