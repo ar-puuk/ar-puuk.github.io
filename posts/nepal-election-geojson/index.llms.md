@@ -78,6 +78,8 @@ tryCatch({
 
   if (!inherits(svg_node, "xml_missing")) {
     xml_set_attr(svg_node, "viewBox", "0 0 1920 1080") # <3>
+    xml_set_attr(svg_node, "width", "1920")
+    xml_set_attr(svg_node, "height", "1080")
 
     css_styles <- "
       path { fill: #cccccc; stroke: #fff; cursor: pointer; stroke-width: 1.75px; }
@@ -99,15 +101,19 @@ tryCatch({
 
 if (!exists("svg_node") && file.exists(output_svg_path)) { # <5>
   message("Using the previously saved SVG: ", output_svg_path)
-  svg_node <- read_xml(output_svg_path)
+  svg_node <- xml_root(read_xml(output_svg_path))
+  xml_set_attr(svg_node, "width", "1920") # <6>
+  xml_set_attr(svg_node, "height", "1080")
+  write_xml(svg_node, output_svg_path)
 }
 ```
 
 1.  Send a browser-like user agent, because the site can refuse bare requests.
 2.  Pick the one `<svg>` that carries this map’s background pattern.
-3.  Fix the viewBox at 1920 by 1080 so every run uses the same coordinate system.
+3.  Fix the viewBox at 1920 by 1080 so every run uses the same coordinate system, and give the SVG the same width and height: without them a browser treats it as 300 by 150 pixels, so it opens tiny in the lightbox (the page itself still scales it to the column).
 4.  Inject CSS so the saved SVG also looks right when opened in a browser.
 5.  The source site is sometimes down: fall back to the SVG saved by an earlier run.
+6.  A copy saved by an older version of this code has no width and height, so add them here too.
 
 [![Scraped Electoral Map of Nepal in SVG format](./output/nepal_electoral_map.svg)](./output/nepal_electoral_map.svg "Scraped Electoral Map of Nepal in SVG format")
 
